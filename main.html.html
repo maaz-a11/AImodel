@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 1 — AI Influencer Launch</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #222230;
+    --accent: #c8a0ff;
+    --accent2: #ff6eb4;
+    --accent3: #5ef0c8;
+    --text: #e8e8f0;
+    --muted: #6b6b88;
+    --done-bg: #1a2420;
+    --done-border: #2a4a3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(200,160,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 10% 80%, rgba(94,240,200,0.05) 0%, transparent 60%);
+  }
+
+  .wrap {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .week-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .week-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent3), transparent);
+    opacity: 0.4;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 88px);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 500px;
+  }
+
+  /* PROGRESS */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .progress-ring-wrap {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+
+  .progress-ring-wrap svg {
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 6; }
+  .ring-fill {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke: url(#ringGrad);
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .ring-sub {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .progress-info { flex: 1; }
+
+  .progress-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 500;
+  }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 100px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .progress-counts {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .progress-counts span {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* PHASE BLOCKS */
+  .phase {
+    margin-bottom: 32px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phase-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .phase-day {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .phase-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .phase-complete-badge {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 100px;
+    opacity: 0;
+    transition: opacity 0.4s;
+    background: var(--done-bg);
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+  }
+
+  .phase-complete-badge.show { opacity: 1; }
+
+  /* TASKS */
+  .task {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .task::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .task:hover { border-color: #333348; transform: translateX(2px); }
+  .task:hover::before { transform: scaleY(1); }
+
+  .task.done {
+    background: var(--done-bg);
+    border-color: var(--done-border);
+  }
+
+  .task.done::before { transform: scaleY(1); background: var(--accent3); }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    margin-top: 1px;
+    background: transparent;
+  }
+
+  .task:hover .checkbox { border-color: var(--accent); }
+
+  .task.done .checkbox {
+    background: var(--accent3);
+    border-color: var(--accent3);
+  }
+
+  .checkmark {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s ease;
+    color: #0a0a0f;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .task.done .checkmark { opacity: 1; transform: scale(1); }
+
+  .task-content { flex: 1; }
+
+  .task-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    transition: color 0.25s;
+    line-height: 1.4;
+  }
+
+  .task.done .task-title {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--accent3);
+  }
+
+  .task-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+    transition: opacity 0.25s;
+  }
+
+  .task.done .task-desc { opacity: 0.5; }
+
+  .task-tag {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 100px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tag-free { background: rgba(94,240,200,0.12); color: var(--accent3); }
+  .tag-setup { background: rgba(200,160,255,0.12); color: var(--accent); }
+  .tag-content { background: rgba(255,110,180,0.12); color: var(--accent2); }
+  .tag-growth { background: rgba(255,200,100,0.12); color: #ffc864; }
+  .tag-money { background: rgba(100,220,255,0.12); color: #64dcff; }
+
+  /* TIP BOXES */
+  .tip-box {
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 10px 0 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    border: 1px solid;
+  }
+
+  .tip-box.pro {
+    background: rgba(200,160,255,0.06);
+    border-color: rgba(200,160,255,0.2);
+    color: #c8a0ff;
+  }
+
+  .tip-box.warning {
+    background: rgba(255,200,80,0.06);
+    border-color: rgba(255,200,80,0.2);
+    color: #ffc864;
+  }
+
+  .tip-label {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* FOOTER */
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 48px;
+    line-height: 1.7;
+  }
+
+  .footer-note strong { color: var(--accent); }
+
+  /* Confetti burst on complete */
+  @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.03)} 100%{transform:scale(1)} }
+  .pop { animation: pop 0.3s ease; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="week-label">AI Influencer Launchpad</div>
+    <h1>WEEK ONE<br>STARTUP</h1>
+    <p class="subtitle">Your complete step-by-step roadmap. Check off each task as you complete it. Every step matters — don't skip anything.</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <div class="progress-ring-wrap">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#5ef0c8"/>
+            <stop offset="50%" style="stop-color:#c8a0ff"/>
+            <stop offset="100%" style="stop-color:#ff6eb4"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="40" cy="40" r="34"/>
+        <circle class="ring-fill" cx="40" cy="40" r="34" id="ringFill"
+          stroke-dasharray="213.6"
+          stroke-dashoffset="213.6"/>
+      </svg>
+      <div class="ring-text">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-sub">done</div>
+      </div>
+    </div>
+    <div class="progress-info">
+      <div class="progress-label">Overall Progress</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-counts" id="progressCounts"><span>0</span> of <span id="totalCount">0</span> tasks completed</div>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 1 ===== -->
+  <div class="phase" data-phase="0">
+    <div class="phase-header">
+      <div class="phase-icon" style="background:rgba(200,160,255,0.12)">🎭</div>
+      <div>
+        <div class="phase-day">Day 1</div>
+        <div class="phase-title" style="color:var(--accent)">CREATE YOUR CHARACTER</div>
+      </div>
+      <div class="phase-complete-badge">✓ Phase Done</div>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Give your AI model a name</div>
+        <div class="task-desc">Pick something memorable, real-sounding, and easy to search. Think: Sofia Reyes, Mia Lane, Zara Voss. Write it down — this is her brand name forever.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Define her personality in 5 bullet points</div>
+        <div class="task-desc">Example: Sarcastic but loving / Obsessed with fashion / Posts late at night / Loves coffee and aesthetic cafes / Outspoken about mental health. This personality shows in every caption you write.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Write her backstory (3–5 sentences)</div>
+        <div class="task-desc">Where is she from? What does she "do"? What's her vibe? Example: "Sofia is a 24-year-old model based in Milan. She moved from Barcelona to chase her fashion dreams. She loves vintage markets, espresso, and being unapologetically herself." Keep it believable.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Choose her niche / content style</div>
+        <div class="task-desc">Pick ONE primary niche to start: Fashion & Style / Fitness & Wellness / Travel & Lifestyle / Luxury & Aesthetic / Dark Academia / Streetwear. Don't try to do everything — niche accounts grow faster.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Pick 3 words that describe her visual aesthetic</div>
+        <div class="task-desc">Examples: "Warm, Soft, European" or "Dark, Edgy, Minimalist" or "Bright, Summery, Coastal." These 3 words will guide every image you generate — colors, backgrounds, outfits, lighting, everything.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="tip-box pro">
+      <div class="tip-label">💡 Pro Tip</div>
+      Write all of this in a Google Doc or Notes app. Call it "[Her Name] Bible." You'll refer to it every single day. Consistency is what makes people believe she's real.
+    </div>
+  </div>
+
+  <!-- ===== PHASE 2 ===== -->
+  <div class="phase" data-phase="1">
+    <div class="phase-header">
+      <div class="phase-icon" style="background:rgba(94,240,200,0.12)">🖼️</div>
+      <div>
+        <div class="phase-day">Day 2</div>
+        <div class="phase-title" style="color:var(--accent3)">SET UP YOUR AI TOOLS</div>
+      </div>
+      <div class="phase-complete-badge">✓ Phase Done</div>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create a free account on Leonardo.ai</div>
+        <div class="task-desc">Go to leonardo.ai → Sign up free → You get 150 tokens daily. This is your main image generator. Explore the dashboard and understand what "Alchemy" and "PhotoReal" modes do — these give the most realistic results.</div>
+      </div>
+      <span class="task-tag tag-free">Free</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create a free account on Kling AI</div>
+        <div class="task-desc">Go to klingai.com → Sign up free → This turns your still images into short realistic videos. You'll use this to make her "move" for Reels and TikToks. Watch one tutorial on YouTube: search "Kling AI image to video tutorial."</div>
+      </div>
+      <span class="task-tag tag-free">Free</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create a free account on Pika.art</div>
+        <div class="task-desc">Go to pika.art → Sign up free → Another video tool, great for adding subtle movement to photos (hair blowing, eyes blinking). Use this alongside Kling for variety.</div>
+      </div>
+      <span class="task-tag tag-free">Free</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Sign up for Canva free</div>
+        <div class="task-desc">canva.com → Free account. You'll use this to add text overlays, create story templates, design her highlight covers, and edit layouts. Not for image generation — for post finishing and branding.</div>
+      </div>
+      <span class="task-tag tag-free">Free</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Learn your first Leonardo.ai prompt formula</div>
+        <div class="task-desc">Use this template: "[Her name], [age] year old [ethnicity] woman, [outfit], [location/background], [lighting style], [camera style], ultra realistic, 8k, photorealistic." Example: "Sofia, 24 year old Spanish woman, white linen dress, Milan cafe terrace, golden hour lighting, shot on Sony A7, ultra realistic, 8k." Practice generating 10 images today.</div>
+      </div>
+      <span class="task-tag tag-free">Free</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Generate her "face" — find her consistent look</div>
+        <div class="task-desc">Generate 20–30 images. Pick the ONE result that looks most like the character you imagined. Save that image — it becomes the reference. From now on, always include "style reference" or describe her exact features in every prompt to keep her looking the same. Consistency = believability.</div>
+      </div>
+      <span class="task-tag tag-content">Content</span>
+    </div>
+
+    <div class="tip-box warning">
+      <div class="tip-label">⚠️ Important</div>
+      The #1 mistake beginners make is generating random images that all look like different people. Your AI model must look like the SAME PERSON in every post. Spend time today figuring out the exact prompt that produces her consistent face.
+    </div>
+  </div>
+
+  <!-- ===== PHASE 3 ===== -->
+  <div class="phase" data-phase="2">
+    <div class="phase-header">
+      <div class="phase-icon" style="background:rgba(255,110,180,0.12)">📸</div>
+      <div>
+        <div class="phase-day">Day 3</div>
+        <div class="phase-title" style="color:var(--accent2)">BUILD YOUR CONTENT BANK</div>
+      </div>
+      <div class="phase-complete-badge">✓ Phase Done</div>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Generate 30 images today — all consistent</div>
+        <div class="task-desc">Use your daily Leonardo tokens across 3 sessions. Generate: 10 close-up portrait shots, 10 full-body or lifestyle shots, 10 in her niche setting (cafe, gym, travel, etc.). Delete anything that doesn't look like her. You want 30 usable, on-brand images.</div>
+      </div>
+      <span class="task-tag tag-content">Content</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create 3 short videos using Kling AI</div>
+        <div class="task-desc">Upload your best 3 images into Kling. Prompt: "subtle natural movement, hair gently moving, breathing, blinking, realistic" — keep it simple. Download the video clips. These will become your first Reels/TikToks.</div>
+      </div>
+      <span class="task-tag tag-content">Content</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Write 10 captions in her voice</div>
+        <div class="task-desc">Open a doc and write 10 captions she would post. Use her personality. Short ones, long ones, funny ones, emotional ones. Example: "milan taught me that slow mornings are never wasted 🤍" or "the way the light hits this table… yeah i'm staying here all day." Use ChatGPT to help — prompt it: "Write 5 Instagram captions for a 24yo fashion influencer named Sofia based in Milan. Tone: warm, confident, aesthetic. Keep it short and real."</div>
+      </div>
+      <span class="task-tag tag-content">Content</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Research 20 hashtags for her niche</div>
+        <div class="task-desc">Search Instagram for your niche (e.g. #aestheticfashion). Find: 7 big hashtags (1M+ posts), 7 medium (100K–500K posts), 6 small/niche (10K–50K posts). Save them in your doc. Using all 3 sizes maximizes discovery. Never use the same hashtag set every post — rotate them.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Plan your first 7 posts (content calendar)</div>
+        <div class="task-desc">In your doc, list Day 1–7 with: which image you'll use, the caption, the hashtag set. Mix formats: 3 static photos, 2 short videos/Reels, 1 carousel (3 images in one post), 1 "about her" intro post. Having a plan stops you from posting randomly.</div>
+      </div>
+      <span class="task-tag tag-content">Content</span>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 4 ===== -->
+  <div class="phase" data-phase="3">
+    <div class="phase-header">
+      <div class="phase-icon" style="background:rgba(255,200,100,0.12)">🚀</div>
+      <div>
+        <div class="phase-day">Day 4</div>
+        <div class="phase-title" style="color:#ffc864">SET UP YOUR PROFILES</div>
+      </div>
+      <div class="phase-complete-badge">✓ Phase Done</div>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create Instagram account for her</div>
+        <div class="task-desc">Use her name as the handle (e.g. @sofiareyes.official or @iamsofiareyes). Set it as a Creator account (not personal). This gives you analytics and contact buttons. Profile type: Creator → Lifestyle/Fashion.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Write her Instagram bio</div>
+        <div class="task-desc">Formula: [What she is] + [her vibe] + [location] + [CTA or fun fact]. Example: "Model & fashion lover 🤍 / Milan based / finding beauty in the everyday / collabs: sofia@email.com". Max 150 characters. Add 1–2 emojis max. Less is more.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Set her profile picture</div>
+        <div class="task-desc">Use her best close-up portrait — clear face, good lighting, centered. The profile photo must look real and high quality. This is the first thing anyone sees. Resize it to 320x320px using Canva.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create TikTok account for her</div>
+        <div class="task-desc">Same name/handle as Instagram for brand consistency. Set as Creator account. TikTok is where you'll grow fastest — its algorithm shows new accounts to thousands of people even at 0 followers. Same bio strategy as Instagram.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Design Instagram Highlight covers in Canva</div>
+        <div class="task-desc">Create 4–5 highlight cover icons that match her aesthetic (simple icons or initials on a colored background). Example highlights: "Style", "Life", "Travel", "About". These make the profile look professional immediately even with 0 posts.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create a separate email for her brand</div>
+        <div class="task-desc">Example: sofiareyes.official@gmail.com. Use this for: signing up to platforms, receiving brand deals, Fiverr account. Never mix with your personal email. This protects you and looks professional to brands.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 5 ===== -->
+  <div class="phase" data-phase="4">
+    <div class="phase-header">
+      <div class="phase-icon" style="background:rgba(100,220,255,0.12)">💸</div>
+      <div>
+        <div class="phase-day">Day 5</div>
+        <div class="phase-title" style="color:#64dcff">SET UP YOUR MONEY PIPELINE</div>
+      </div>
+      <div class="phase-complete-badge">✓ Phase Done</div>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create a free Fiverr account</div>
+        <div class="task-desc">Go to fiverr.com → Sign up → This is where you'll sell AI content creation services to others. You can start earning from Day 1 even before you have any followers. Having Fiverr running in parallel is how you hit $200 in 2 months.</div>
+      </div>
+      <span class="task-tag tag-money">Money</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create your first Fiverr gig</div>
+        <div class="task-desc">Title: "I will create realistic AI model photos for your brand or social media." Price: $15 for 5 images (Basic), $30 for 15 images (Standard), $55 for 30 images (Premium). Write a clear description using your AI image skills. Add sample images you already generated. This gig can run while you sleep.</div>
+      </div>
+      <span class="task-tag tag-money">Money</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Sign up for Amazon Associates (affiliate program)</div>
+        <div class="task-desc">Go to affiliate-program.amazon.com → Apply free → Get approved (usually instant or 1–3 days). You'll use this to earn commission when followers buy products you "recommend." Even 0-follower accounts can paste affiliate links in bios and Reddit posts.</div>
+      </div>
+      <span class="task-tag tag-money">Money</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Sign up on LTK (LikeToKnowIt) or Shopmy</div>
+        <div class="task-desc">ltk.com or shopmy.us — These are affiliate platforms made specifically for influencers. Brands like ZARA, H&M, ASOS all have affiliate programs here. Create a "storefront" for her with links to products in her niche. You earn 5–20% per sale. Post her Amazon/LTK links in her bio from Day 1.</div>
+      </div>
+      <span class="task-tag tag-money">Money</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Create a free Fanvue account (AI-friendly platform)</div>
+        <div class="task-desc">fanvue.com — This is like OnlyFans but specifically welcomes AI creator accounts. Set up a free profile for her now — even if you don't post immediately. When you're ready, you can offer exclusive content (extra photos, behind the scenes of your AI process) for $5–$15/month subscribers.</div>
+      </div>
+      <span class="task-tag tag-money">Money</span>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 6 ===== -->
+  <div class="phase" data-phase="5">
+    <div class="phase-header">
+      <div class="phase-icon" style="background:rgba(94,240,200,0.12)">📱</div>
+      <div>
+        <div class="phase-day">Day 6</div>
+        <div class="phase-title" style="color:var(--accent3)">LAUNCH DAY — GO LIVE</div>
+      </div>
+      <div class="phase-complete-badge">✓ Phase Done</div>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Post her first Instagram post — the intro</div>
+        <div class="task-desc">Use your best image. Caption: "hi, I'm [name] 🤍 [1-2 lines about her personality/vibe]. so happy you're here." This is her first impression. It should feel real and human. Post between 6–9 PM your target audience's timezone for maximum reach.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Post her first TikTok — "Who is she?" video</div>
+        <div class="task-desc">Use one of your Kling AI videos. Add trending audio (check TikTok's "Trending" sounds — use one under 30 seconds). On-screen text: "Meet [her name] 💫" + 1–2 lines of her personality. TikTok rewards new accounts with a burst of reach in the first 48 hours — use it.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Engage for 30 minutes after posting</div>
+        <div class="task-desc">Immediately after posting: Go to accounts in your niche. Leave 15–20 genuine comments on their recent posts (not "nice pic" — say something real about the content). Follow 20–30 accounts in your niche. This signals Instagram's algorithm to show your account to similar audiences. Do this every single day.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Post her second content piece (same day or next morning)</div>
+        <div class="task-desc">Instagram: A carousel post (3 images — outfit details, close ups, or a day-in-her-life series). Carousels get 3x more reach than single images because people swipe through = more time spent on post = algorithm boost. Caption: something short and in her voice.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Post on Reddit to drive early traffic (no followers needed)</div>
+        <div class="task-desc">Go to subreddits like r/aiart, r/AIinfluencers, r/fashion, r/outfitinspo. Post one of her best images with a short caption. Include her Instagram handle at the bottom. Reddit can drive hundreds of real profile visits with 0 followers. Don't spam — 1–2 posts max per day.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+  </div>
+
+  <!-- ===== PHASE 7 ===== -->
+  <div class="phase" data-phase="6">
+    <div class="phase-header">
+      <div class="phase-icon" style="background:rgba(200,160,255,0.12)">⚙️</div>
+      <div>
+        <div class="phase-day">Day 7</div>
+        <div class="phase-title" style="color:var(--accent)">REVIEW, OPTIMIZE & BUILD SYSTEMS</div>
+      </div>
+      <div class="phase-complete-badge">✓ Phase Done</div>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Check your analytics — what performed best?</div>
+        <div class="task-desc">On Instagram: go to Professional Dashboard → See which post got the most reach, saves, and profile visits. On TikTok: Creator Tools → Analytics. The post with the most engagement tells you exactly what your audience likes. Make more of that.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Generate another 30 images to refill your content bank</div>
+        <div class="task-desc">You should never run out of content. Use your Leonardo daily tokens today. Now that you know what looked best, generate more of that style. Always have at least 2 weeks of content ready ahead. Content bank = stress-free posting.</div>
+      </div>
+      <span class="task-tag tag-content">Content</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Optimize your prompt — write your "master prompt"</div>
+        <div class="task-desc">Based on the images that looked best this week, write your ONE perfect prompt that reliably produces consistent, high-quality results. Save it. This is your master prompt — you'll tweak small details (outfit, background, lighting) around this base. It's your biggest time saver going forward.</div>
+      </div>
+      <span class="task-tag tag-content">Content</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Check your Fiverr gig and optimize it</div>
+        <div class="task-desc">Review the gig: does the title have keywords people would search? Add tags like "AI model photos," "AI influencer content," "realistic AI images." Browse competitor gigs and see what they're offering. Slightly undercut them on price to get your first reviews. Once you have 3–5 reviews, raise your prices.</div>
+      </div>
+      <span class="task-tag tag-money">Money</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Plan your full Week 2 content calendar</div>
+        <div class="task-desc">In your doc, plan all 7 days of Week 2 in advance: which image, what caption, what hashtag set, what time to post. On TikTok post daily. On Instagram post 5x/week. Having this planned means you just execute — no thinking, no delays, no missed days.</div>
+      </div>
+      <span class="task-tag tag-growth">Growth</span>
+    </div>
+
+    <div class="task" onclick="toggle(this)">
+      <div class="checkbox"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-title">Write down your Week 1 wins and lessons</div>
+        <div class="task-desc">In your doc: What worked? What didn't? Which images performed best? Which captions got saves? What would you do differently? This review habit is what separates creators who grow from those who stay stuck. Do this every Sunday going forward.</div>
+      </div>
+      <span class="task-tag tag-setup">Setup</span>
+    </div>
+
+    <div class="tip-box pro">
+      <div class="tip-label">🏆 End of Week 1 Goal</div>
+      By end of Day 7 you should have: ✦ A fully created AI character with consistent look ✦ 30+ content pieces generated ✦ Both Instagram + TikTok profiles live and professional ✦ At least 4–5 posts published ✦ Fiverr gig live ✦ Amazon + LTK affiliate accounts active ✦ Your first handful of followers. You're now a real AI influencer. Week 2 is about doubling down.
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Built for your AI influencer journey 🤍<br>
+    <strong>Check off every task. No skipping. That's the deal.</strong>
+  </div>
+
+</div>
+
+<script>
+  const tasks = document.querySelectorAll('.task');
+  const totalCount = tasks.length;
+  document.getElementById('totalCount').textContent = totalCount;
+
+  // Load saved state
+  const saved = JSON.parse(localStorage.getItem('week1checklist') || '{}');
+  tasks.forEach((t, i) => {
+    if (saved[i]) t.classList.add('done');
+  });
+
+  updateProgress();
+
+  function toggle(el) {
+    el.classList.toggle('done');
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 300);
+    saveState();
+    updateProgress();
+    updatePhases();
+  }
+
+  function saveState() {
+    const state = {};
+    tasks.forEach((t, i) => { state[i] = t.classList.contains('done'); });
+    localStorage.setItem('week1checklist', JSON.stringify(state));
+  }
+
+  function updateProgress() {
+    const done = document.querySelectorAll('.task.done').length;
+    const pct = Math.round((done / totalCount) * 100);
+
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('ringPct').textContent = pct + '%';
+    document.getElementById('progressCounts').innerHTML =
+      `<span>${done}</span> of <span id="totalCount">${totalCount}</span> tasks completed`;
+
+    const circumference = 213.6;
+    const offset = circumference - (pct / 100) * circumference;
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+
+    updatePhases();
+  }
+
+  function updatePhases() {
+    document.querySelectorAll('.phase').forEach(phase => {
+      const phaseTasks = phase.querySelectorAll('.task');
+      const doneTasks = phase.querySelectorAll('.task.done');
+      const badge = phase.querySelector('.phase-complete-badge');
+      if (phaseTasks.length > 0 && doneTasks.length === phaseTasks.length) {
+        badge.classList.add('show');
+      } else {
+        badge.classList.remove('show');
+      }
+    });
+  }
+
+  updatePhases();
+</script>
+</body>
+</html>
